@@ -10,7 +10,7 @@
 | Layer 1 | `AbstractHandler` (implements `RequestHandlerInterface`, no `handle()`), `HandlerConfig` |
 | Layer 2 | `AbstractPipelineHandler`, `Output`, `OutputType` (enum `Render`, `Partial`, `Json`, `Redirect`, `Download`) |
 | Layer 3 | `Dialog\AbstractDialogInit`, `Dialog\AbstractDialogConfirm` |
-| Requires | PHP ^8.2, `psr/http-factory` ^1.1, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/log` ^3.0, `yiisoft/aliases` ^3.1, `yiisoft/data-response` ^2.2, `yiisoft/http` ^1.3, `yiisoft/router` ^4.0, `yiisoft/yii-view-renderer` ^7.4. Layer 3 also needs `blackcube/bleet`, `blackcube/bridge-form-model`, `yiisoft/session` (declared as `suggest`). |
+| Requires | PHP ^8.2, `psr/http-factory` ^1.1, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/log` ^3.0, `yiisoft/aliases` ^3.1, `yiisoft/data-response` ^2.2, `yiisoft/http` ^1.4, `yiisoft/router` ^4.0, `yiisoft/yii-view-renderer` ^7.4. Layer 3 also needs `blackcube/bleet`, `blackcube/bridge-form-model`, `yiisoft/session` (declared as `suggest`). |
 | Yii config | No config-plugin: the application declares `HandlerConfig`. |
 | License | BSD-3-Clause |
 
