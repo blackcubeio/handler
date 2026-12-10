@@ -17,7 +17,7 @@ A grown-up handler typically does four things:
 3. Run business logic (validate, save, compute).
 4. Decide what to return (full page, partial, JSON, redirect, file).
 
-The pipeline gives each of these its own method, with a default no-op implementation. You override only what you need.
+The pipeline gives each of these its own method. `process()` is abstract and must be implemented; the other steps come with a default implementation, so you override only what you need.
 
 ## Pipeline diagram
 
@@ -66,7 +66,7 @@ Same as `AbstractHandler` plus `CurrentRoute`. Route arguments are resolved via 
 
 Default: `return null;`
 
-Use it to load datas, fetch the main entity from the route, run RBAC checks. Return `null` to continue the pipeline. Return an `Output` to short-circuit (typical: `OutputType::Json` for an AJAX 404, `OutputType::Redirect` for a missing session).
+Use it to load datas, fetch the main entity from the route, run RBAC checks. Return `null` to continue the pipeline. Return an `Output` to short-circuit (typical: `OutputType::Json` for an AJAX error payload, `OutputType::Redirect` for a missing session). An `Output` carries no HTTP status: `Render`, `Partial` and `Json` answer `200`. A handler that needs another status, such as a `404`, returns its own `ResponseInterface` by overriding `output()`.
 
 ### `setupMethod(): ?Output`
 
@@ -79,6 +79,7 @@ protected function setupMethod(): ?Output
 {
     $bodyParams = $this->getBodyParams();
     if ($bodyParams !== null) {
+        // $this->form is a property declared by your handler, not by the package.
         $this->form->load($bodyParams);
     }
     return null;
@@ -98,6 +99,7 @@ A hook called between `process()` and `output()`, on the `Output` returned by `p
 ```php
 protected function prepareOutputData(Output $output): Output
 {
+    // currentUser() and $this->flash belong to your application handler, not to the package.
     return $output->withMergedParams([
         'currentUser' => $this->currentUser(),
         'flash'       => $this->flash->getAll(),
@@ -327,6 +329,7 @@ class Export extends AbstractPipelineHandler
 
     protected function process(): Output
     {
+        // $this->excelService is a service of your application, injected by your handler, not provided by the package.
         $this->xlsx = $this->excelService->buildArticlesXlsx();
 
         return new Output(OutputType::Download, [

@@ -132,7 +132,7 @@ abstract protected function handleInit(BridgeFormModel&ExtractDataInterface $for
 
 | Method | Called when | Returns |
 |---|---|---|
-| `getSessionPrefix()` | always | The string prefix for session keys (e.g. `'article_delete_'`) |
+| `getSessionPrefix()` | init mode (session read); submit mode once the form is valid (`storeInSession()`) | The string prefix for session keys (e.g. `'article_delete_'`) |
 | `createForm()` | always | A fresh form implementing `ExtractDataInterface` |
 | `handleSubmit()` | submit mode, form valid, data already stored | The JSON `Output` describing the modal URL the front should open |
 | `handleInit()` | init mode, form reloaded from session and valid | The JSON `Output` containing the modal content |
@@ -176,7 +176,7 @@ abstract protected function handleConfirm(BridgeFormModel&ExtractDataInterface $
 | Method | Called when | Returns |
 |---|---|---|
 | `getSessionPrefix()` | always | Same prefix as the matching `AbstractDialogInit` |
-| `createForm()` | always | Same form as the matching `AbstractDialogInit` |
+| `createForm()` | when the session holds data for the confirmation id | Same form as the matching `AbstractDialogInit` |
 | `handleConfirm()` | after session reload + revalidation | The JSON `Output` (typically a success toast and a `DialogAction::Close`) |
 
 ### Built-in error handling
