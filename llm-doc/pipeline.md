@@ -27,7 +27,7 @@ Traces: normal flow `setup,setupMethod,process,prepareOutputData`; `setup()` ret
 | `Redirect` | `redirect($params['route'] ?? '', $params['params'] ?? [])`, always 302 | `route`, `params` |
 | `Download` | `downloadContent(download() ?? '', $params['filename'] ?? 'download', ['mimeType' => $params['mimeType'] ?? 'application/octet-stream'])`, always `attachment` | `filename`, `mimeType` |
 
-- `Redirect` to `articles.view` with `id` 7 → `302 | /articles/7`; without `route` → `RouteNotFoundException: Cannot generate URI for route ""`.
+- `Redirect` to `articles.view` with `id` 7 → `302 | /articles/7`; without `route` → `RouteNotFoundException: Cannot generate URI for route ""; route not found.`.
 - `Download` without `params` → `application/octet-stream | attachment; filename="download"`; `download()` returning `null` → empty body.
 
 ## `Output`

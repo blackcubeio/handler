@@ -71,7 +71,7 @@ handle($request)
    ├── $this->request = $request
    │
    ├── setup()             ─┐ may return Output → short-circuit to output()
-   │                         │ (e.g. 404 if entity not found, redirect if expired)
+   │                         │ (e.g. redirect if entity not found or session expired)
    │
    ├── setupMethod()       ─┘ same: short-circuit on validation error, etc.
    │
