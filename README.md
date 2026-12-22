@@ -123,7 +123,7 @@ class Index extends AbstractPipelineHandler
 namespace App\Handlers\Admin\Articles;
 
 use App\Forms\ArticleDeleteForm;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\BridgeFormModel\BridgeFormModel;
 use Blackcube\BridgeFormModel\Interfaces\ExtractDataInterface;
@@ -165,7 +165,7 @@ class DeleteDialog extends AbstractDialogInit
         ])->getBody();
 
         return new Output(OutputType::Json, [
-            ...AureliaCommunication::dialog(DialogAction::Keep),
+            ...AureliaCommunication::dialog(DialogResponseAction::Keep),
             ...AureliaCommunication::dialogContent($content),
         ]);
     }
@@ -227,7 +227,7 @@ The view resolution convention (handler namespace → view subdirectory under `v
 
 **The Dialog layer drags Bleet and BridgeFormModel.**
 
-`Dialog\AbstractDialogInit` and `AbstractDialogConfirm` reference `AureliaCommunication`, `DialogAction`, `UiLevel` from `blackcube/bleet` and `BridgeFormModel` from `blackcube/bridge-form-model`. They are declared as `suggest`, but you cannot use the Dialog layer without installing them. If you don't use Bleet, ignore this layer entirely.
+`Dialog\AbstractDialogInit` and `AbstractDialogConfirm` reference `AureliaCommunication`, `DialogResponseAction`, `UiLevel` from `blackcube/bleet` and `BridgeFormModel` from `blackcube/bridge-form-model`. They are declared as `suggest`, but you cannot use the Dialog layer without installing them. If you don't use Bleet, ignore this layer entirely.
 
 **No tests yet.**
 

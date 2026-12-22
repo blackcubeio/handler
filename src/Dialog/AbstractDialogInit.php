@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Blackcube\Handler\Dialog;
 
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\BridgeFormModel\BridgeFormModel;
@@ -92,7 +92,7 @@ abstract class AbstractDialogInit extends AbstractPipelineHandler
 
             if ($sessionData === null) {
                 $output = new Output(OutputType::Json, [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
+                    ...AureliaCommunication::dialog(DialogResponseAction::Close),
                     ...AureliaCommunication::toast('Error', 'Session expired, please start again.', UiLevel::Danger),
                 ]);
             } else {
@@ -100,7 +100,7 @@ abstract class AbstractDialogInit extends AbstractPipelineHandler
 
                 if ($this->form->validate() === false) {
                     $output = new Output(OutputType::Json, [
-                        ...AureliaCommunication::dialog(DialogAction::Close),
+                        ...AureliaCommunication::dialog(DialogResponseAction::Close),
                         ...AureliaCommunication::toast('Error', 'Invalid data.', UiLevel::Danger),
                     ]);
                 }

@@ -38,6 +38,8 @@ handle($request)
    │       │                         │
    ├── prepareOutputData(Output)     │ optional hook to complete the Output
    │       │                         │
+   │       └─ throws? ── prepareErrorOutput(Throwable): Output   (default: thrown again)
+   │                                 │
    └── output(Output): Response      └ dispatched to the right response builder
 ```
 
@@ -66,7 +68,23 @@ Same as `AbstractHandler` plus `CurrentRoute`. Route arguments are resolved via 
 
 Default: `return null;`
 
-Use it to load datas, fetch the main entity from the route, run RBAC checks. Return `null` to continue the pipeline. Return an `Output` to short-circuit (typical: `OutputType::Json` for an AJAX error payload, `OutputType::Redirect` for a missing session). An `Output` carries no HTTP status: `Render`, `Partial` and `Json` answer `200`. A handler that needs another status, such as a `404`, returns its own `ResponseInterface` by overriding `output()`.
+Use it to load datas, fetch the main entity from the route, run RBAC checks. Return `null` to continue the pipeline. Return an `Output` to short-circuit (typical: `OutputType::Json` for an AJAX error payload, `OutputType::Redirect` for a missing session, `OutputType::Status` for a `404` when the route names a missing entity). `Render`, `Partial` and `Json` answer `200`; `Status` answers an empty response with the code of its `status` parameter:
+
+```php
+protected function setup(): ?Output
+{
+    $output = null;
+    $this->article = Article::query()->andWhere([
+        'id' => $this->currentRoute->getArgument('id'),
+    ])->one();
+    if ($this->article === null) {
+        $output = new Output(OutputType::Status, [
+            'status' => Status::NOT_FOUND,
+        ]);
+    }
+    return $output;
+}
+```
 
 ### `setupMethod(): ?Output`
 
@@ -107,6 +125,24 @@ protected function prepareOutputData(Output $output): Output
 }
 ```
 
+### `prepareErrorOutput(\Throwable $exception): Output`
+
+Default: the exception is thrown again, to the error handler of the application.
+
+Called when `process()` or `prepareOutputData()` throws; `setup()` and `setupMethod()` are not covered. An AJAX handler overrides it to log the exception and answer a payload the front end shows:
+
+```php
+protected function prepareErrorOutput(\Throwable $exception): Output
+{
+    $this->logger->error($exception->getMessage(), [
+        'exception' => $exception,
+    ]);
+    return new Output(OutputType::Json, [
+        'error' => $this->debug === true ? $exception->getMessage() : 'Internal server error',
+    ]);
+}
+```
+
 ### `download(): ?string`
 
 Default: `return null;`
@@ -133,6 +169,7 @@ protected function output(Output $output): ResponseInterface
             $output->getParams()['filename'] ?? 'download',
             ['mimeType' => $output->getParams()['mimeType'] ?? 'application/octet-stream'],
         ),
+        OutputType::Status   => $this->responseFactory->createResponse($output->getParams()['status']),
     };
 }
 ```
@@ -185,6 +222,7 @@ enum OutputType: string
     case Json     = 'json';
     case Redirect = 'redirect';
     case Download = 'download';
+    case Status   = 'status';
 }
 ```
 
@@ -195,6 +233,7 @@ enum OutputType: string
 | `Json` | the JSON payload to encode | no |
 | `Redirect` | `['route' => string, 'params' => array]` | no |
 | `Download` | `['filename' => string, 'mimeType' => string]` (optional) | no — but `download()` must return the bytes |
+| `Status` | `['status' => int]`: the code of the empty response | no |
 
 ## Complete example
 

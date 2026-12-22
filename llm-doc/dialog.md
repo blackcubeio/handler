@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- `blackcube/bleet` (`AureliaCommunication`, `DialogAction`, `UiLevel`), `blackcube/bridge-form-model`, `yiisoft/session`.
+- `blackcube/bleet` (`AureliaCommunication`, `DialogResponseAction`, `UiLevel`), `blackcube/bridge-form-model`, `yiisoft/session`.
 - The form extends `BridgeFormModel` and implements `Blackcube\BridgeFormModel\Interfaces\ExtractDataInterface` with `Blackcube\BridgeFormModel\Traits\ExtractDataTrait`.
 - Every field the dialog carries has a validation rule: without one, `load()` does not hydrate it, neither from the POST nor from the session.
 
@@ -57,7 +57,7 @@ abstract protected function handleConfirm(BridgeFormModel&ExtractDataInterface $
 
 ## Built-in messages
 
-| Case | Class | `DialogAction` | Toast (title / content) |
+| Case | Class | `DialogResponseAction` | Toast (title / content) |
 |---|---|---|---|
 | submit invalid | Init | none | `Validation error` / `Please check the form fields.` |
 | session missing | Init, Confirm | `Close` | `Error` / `Session expired, please start again.` |

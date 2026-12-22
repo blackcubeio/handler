@@ -36,7 +36,7 @@
         "yiisoft/yii-view-renderer": "^7.4"
     },
     "suggest": {
-        "blackcube/bleet": "Required for Dialog\\AbstractDialogInit and Dialog\\AbstractDialogConfirm (AureliaCommunication, DialogAction, UiLevel)",
+        "blackcube/bleet": "Required for Dialog\\AbstractDialogInit and Dialog\\AbstractDialogConfirm (AureliaCommunication, DialogResponseAction, UiLevel)",
         "blackcube/bridge-form-model": "Required for Dialog\\AbstractDialogInit and Dialog\\AbstractDialogConfirm (BridgeFormModel)",
         "yiisoft/session": "Required for Dialog\\AbstractDialogInit and Dialog\\AbstractDialogConfirm (SessionInterface)"
     },
