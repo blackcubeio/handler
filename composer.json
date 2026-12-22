@@ -52,7 +52,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-devel": "1.x-dev"
+            "dev-devel": "2.x-dev"
         }
     },
     "config": {
