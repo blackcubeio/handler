@@ -15,7 +15,7 @@ The dialog layer depends on three external packages, declared as `suggest` in `c
 
 | Package | Why |
 |---|---|
-| `blackcube/bleet` | `AureliaCommunication`, `DialogAction`, `UiLevel` — the JSON envelope expected by the front-end Aurelia widgets |
+| `blackcube/bleet` | `AureliaCommunication`, `DialogResponseAction`, `UiLevel` — the JSON envelope expected by the front-end Aurelia widgets |
 | `blackcube/bridge-form-model` | `BridgeFormModel` — the form model contract |
 | `yiisoft/session` | `SessionInterface` — to persist the form between submit and confirm |
 
@@ -132,7 +132,7 @@ abstract protected function handleInit(BridgeFormModel&ExtractDataInterface $for
 
 | Method | Called when | Returns |
 |---|---|---|
-| `getSessionPrefix()` | always | The string prefix for session keys (e.g. `'article_delete_'`) |
+| `getSessionPrefix()` | init mode (session read); submit mode once the form is valid (`storeInSession()`) | The string prefix for session keys (e.g. `'article_delete_'`) |
 | `createForm()` | always | A fresh form implementing `ExtractDataInterface` |
 | `handleSubmit()` | submit mode, form valid, data already stored | The JSON `Output` describing the modal URL the front should open |
 | `handleInit()` | init mode, form reloaded from session and valid | The JSON `Output` containing the modal content |
@@ -176,8 +176,8 @@ abstract protected function handleConfirm(BridgeFormModel&ExtractDataInterface $
 | Method | Called when | Returns |
 |---|---|---|
 | `getSessionPrefix()` | always | Same prefix as the matching `AbstractDialogInit` |
-| `createForm()` | always | Same form as the matching `AbstractDialogInit` |
-| `handleConfirm()` | after session reload + revalidation | The JSON `Output` (typically a success toast and a `DialogAction::Close`) |
+| `createForm()` | when the session holds data for the confirmation id | Same form as the matching `AbstractDialogInit` |
+| `handleConfirm()` | after session reload + revalidation | The JSON `Output` (typically a success toast and a `DialogResponseAction::Close`) |
 
 ### Built-in error handling
 
@@ -211,7 +211,7 @@ declare(strict_types=1);
 namespace App\Handlers\Admin\Articles;
 
 use App\Forms\ArticleDeleteForm;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiColor;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\BridgeFormModel\BridgeFormModel;
@@ -270,7 +270,7 @@ class DeleteSubmit extends AbstractDialogInit
         ])->getBody();
 
         return new Output(OutputType::Json, [
-            ...AureliaCommunication::dialog(DialogAction::Keep),
+            ...AureliaCommunication::dialog(DialogResponseAction::Keep),
             ...AureliaCommunication::dialogContent($header . $content),
         ]);
     }
@@ -288,7 +288,7 @@ namespace App\Handlers\Admin\Articles;
 
 use App\Forms\ArticleDeleteForm;
 use App\Models\Article;
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\BridgeFormModel\BridgeFormModel;
@@ -319,13 +319,13 @@ class DeleteConfirm extends AbstractDialogConfirm
 
         if ($article === null) {
             $output = new Output(OutputType::Json, [
-                ...AureliaCommunication::dialog(DialogAction::Close),
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
                 ...AureliaCommunication::toast('Error', 'Article not found.', UiLevel::Danger),
             ]);
         } else {
             $article->softDelete();
             $output = new Output(OutputType::Json, [
-                ...AureliaCommunication::dialog(DialogAction::Close),
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
                 ...AureliaCommunication::toast('Deleted', 'The article has been deleted.', UiLevel::Success),
             ]);
         }

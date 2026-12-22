@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
 
 namespace Blackcube\Handler\Dialog;
 
-use Blackcube\Bleet\Enums\DialogAction;
+use Blackcube\Bleet\Enums\DialogResponseAction;
 use Blackcube\Bleet\Enums\UiLevel;
 use Blackcube\Bleet\Helper\AureliaCommunication;
 use Blackcube\BridgeFormModel\BridgeFormModel;
@@ -37,7 +37,7 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  * - createForm()
  * - handleConfirm($form) — populateModel + save, returns Output JSON
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -83,7 +83,7 @@ abstract class AbstractDialogConfirm extends AbstractPipelineHandler
 
         if ($sessionData === null) {
             $output = new Output(OutputType::Json, [
-                ...AureliaCommunication::dialog(DialogAction::Close),
+                ...AureliaCommunication::dialog(DialogResponseAction::Close),
                 ...AureliaCommunication::toast('Error', 'Session expired, please start again.', UiLevel::Danger),
             ]);
         } else {
@@ -94,7 +94,7 @@ abstract class AbstractDialogConfirm extends AbstractPipelineHandler
 
             if ($this->form->validate() === false) {
                 $output = new Output(OutputType::Json, [
-                    ...AureliaCommunication::dialog(DialogAction::Close),
+                    ...AureliaCommunication::dialog(DialogResponseAction::Close),
                     ...AureliaCommunication::toast('Error', 'Invalid data.', UiLevel::Danger),
                 ]);
             }

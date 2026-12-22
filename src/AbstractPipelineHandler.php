@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -25,13 +25,15 @@ use Yiisoft\Yii\View\Renderer\WebViewRenderer;
  *
  * Concrete subclasses must implement process(); the other steps have no-op defaults.
  *
- * - setup()             : handler init (load datas, checks). Return Output to short-circuit.
- * - setupMethod()       : verb-dependent loading (form load on POST, etc.). Return Output to short-circuit.
- * - process()           : business logic. Returns the main Output.
- * - prepareOutputData() : hook to complete/modify the Output before rendering.
- * - download()          : binary content for OutputType::Download.
+ * - setup()              : handler init (load datas, checks). Return Output to short-circuit.
+ * - setupMethod()        : verb-dependent loading (form load on POST, etc.). Return Output to short-circuit.
+ * - process()            : business logic. Returns the main Output.
+ * - prepareOutputData()  : hook to complete/modify the Output before rendering.
+ * - prepareErrorOutput() : the Output answered when process() or prepareOutputData() throws; by default the
+ *                          exception goes on to the error handler of the application.
+ * - download()           : binary content for OutputType::Download.
  *
- * @copyright 2010-2026 Blackcube - Philippe Gaultier
+ * @copyright 2010-2027 Blackcube - Philippe Gaultier
  * @license https://www.blackcube.io/license
  * @link https://www.blackcube.io
  */
@@ -75,6 +77,18 @@ abstract class AbstractPipelineHandler extends AbstractHandler
         return $output;
     }
 
+    /**
+     * The Output answered when process() or prepareOutputData() throws. By default the exception is thrown again,
+     * to the error handler of the application; an AJAX handler overrides it to log the exception and answer an
+     * error payload the front end shows.
+     *
+     * @throws \Throwable
+     */
+    protected function prepareErrorOutput(\Throwable $exception): Output
+    {
+        throw $exception;
+    }
+
     protected function download(): ?string
     {
         return null;
@@ -89,8 +103,16 @@ abstract class AbstractPipelineHandler extends AbstractHandler
             $output = $this->setupMethod();
         }
         if ($output === null) {
-            $output = $this->process();
-            $output = $this->prepareOutputData($output);
+            $processException = null;
+            try {
+                $output = $this->process();
+                $output = $this->prepareOutputData($output);
+            } catch (\Throwable $exception) {
+                $processException = $exception;
+            }
+            if ($processException !== null) {
+                $output = $this->prepareErrorOutput($processException);
+            }
         }
 
         return $this->output($output);
@@ -111,6 +133,7 @@ abstract class AbstractPipelineHandler extends AbstractHandler
                 $output->getParams()['filename'] ?? 'download',
                 ['mimeType' => $output->getParams()['mimeType'] ?? 'application/octet-stream'],
             ),
+            OutputType::Status => $this->responseFactory->createResponse($output->getParams()['status']),
         };
     }
 }

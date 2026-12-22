@@ -19,7 +19,8 @@ The package is organized as three concentric layers. Each layer extends the one 
 │                     prepareOutputData → output              │
 │  + Output DTO (immutable, with withers)                     │
 │  + OutputType enum (Render | Partial | Json |               │
-│                     Redirect | Download)                    │
+│                     Redirect | Download | Status)           │
+│  + prepareErrorOutput() when process() throws               │
 │  ↓ extends                                                  │
 ├─────────────────────────────────────────────────────────────┤
 │  Layer 1                                                    │
@@ -71,13 +72,14 @@ handle($request)
    ├── $this->request = $request
    │
    ├── setup()             ─┐ may return Output → short-circuit to output()
-   │                         │ (e.g. 404 if entity not found, redirect if expired)
+   │                         │ (e.g. redirect if entity not found or session expired)
    │
    ├── setupMethod()       ─┘ same: short-circuit on validation error, etc.
    │
    ├── process()             returns Output (mandatory; the only abstract step)
    │
    ├── prepareOutputData()   hook to complete/modify the Output before render
+   │                         (a throw in process() or here → prepareErrorOutput())
    │
    └── output(Output)        dispatches to render / json / redirect / download
 ```
@@ -86,7 +88,8 @@ handle($request)
 - A clear separation between data loading, verb handling, business logic and output generation.
 - An immutable `Output` value object that decouples *what to return* from *how to send it*.
 - A short-circuit mechanism: an `Output` returned by `setup()` or `setupMethod()` goes straight to `output()`; the remaining steps, `process()` and `prepareOutputData()` included, are skipped.
-- An `output()` dispatcher driven by an `OutputType` enum (`Render`, `Partial`, `Json`, `Redirect`, `Download`).
+- An `output()` dispatcher driven by an `OutputType` enum (`Render`, `Partial`, `Json`, `Redirect`, `Download`, `Status`).
+- A `prepareErrorOutput()` extension point for the exceptions of `process()`: thrown again by default, answered as an error payload by an AJAX handler.
 - A `download()` extension point for handlers that produce binary content (PDF, Excel, ZIP).
 - `CurrentRoute` injected for route-argument lookups.
 
