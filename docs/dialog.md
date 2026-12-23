@@ -15,8 +15,8 @@ The dialog layer depends on three external packages, declared as `suggest` in `c
 
 | Package | Why |
 |---|---|
-| `blackcube/bleet` | `AureliaCommunication`, `DialogResponseAction`, `UiLevel` — the JSON envelope expected by the front-end Aurelia widgets |
-| `blackcube/bridge-form-model` | `BridgeFormModel` — the form model contract |
+| `blackcube/bleet` ^2.0 | `AureliaCommunication`, `DialogResponseAction`, `UiLevel` — the JSON envelope expected by the front-end Aurelia widgets |
+| `blackcube/bridge-form-model` ^2.0 | `BridgeFormModel` — the form model contract |
 | `yiisoft/session` | `SessionInterface` — to persist the form between submit and confirm |
 
 If you don't use Bleet, ignore this layer.
@@ -62,7 +62,7 @@ If you don't use Bleet, ignore this layer.
    │      • handleInit(form, confirmationId) renders     │
    │        the modal HTML                               │
    │        wrapped in AureliaCommunication JSON         │
-   │      • return JSON { dialogContent, header, body }  │
+   │      • return JSON { action: 'keep', content }      │
    └─────────────────────────────────────────────────────┘
                            │
                            ▼
@@ -82,7 +82,7 @@ If you don't use Bleet, ignore this layer.
    │      • form->load(session data, '')                  │
    │      • form->validate()                              │
    │      • handleConfirm(form) performs the action       │
-   │      • return JSON { toast, dialog: close }          │
+   │      • return JSON { action: 'close', toast }        │
    └─────────────────────────────────────────────────────┘
 ```
 

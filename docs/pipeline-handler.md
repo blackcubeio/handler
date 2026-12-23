@@ -1,6 +1,6 @@
 # `AbstractPipelineHandler` — Layer 2
 
-A structured handler with a four-step pipeline and an immutable `Output` DTO.
+A structured handler with a five-step pipeline and an immutable `Output` DTO.
 
 ```
 namespace Blackcube\Handler;
@@ -151,7 +151,7 @@ Override when `process()` returns `OutputType::Download`. Return the binary cont
 
 ### `output(Output $output): ResponseInterface`
 
-The dispatcher. Maps each `OutputType` to the corresponding layer-1 method. You typically do not override this — override `process()` and `prepareOutputData()` instead.
+The dispatcher. Maps each `OutputType` to a layer-1 method (`Status`: `responseFactory->createResponse()`). You typically do not override this — override `process()` and `prepareOutputData()` instead.
 
 ```php
 protected function output(Output $output): ResponseInterface

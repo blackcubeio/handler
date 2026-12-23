@@ -8,10 +8,10 @@
 |---|---|
 | Namespace | `Blackcube\Handler` |
 | Layer 1 | `AbstractHandler` (implements `RequestHandlerInterface`, no `handle()`), `HandlerConfig` |
-| Layer 2 | `AbstractPipelineHandler`, `Output`, `OutputType` (enum `Render`, `Partial`, `Json`, `Redirect`, `Download`) |
+| Layer 2 | `AbstractPipelineHandler`, `Output`, `OutputType` (enum `Render`, `Partial`, `Json`, `Redirect`, `Download`, `Status`) |
 | Layer 3 | `Dialog\AbstractDialogInit`, `Dialog\AbstractDialogConfirm` |
-| Requires | PHP ^8.2, `psr/http-factory` ^1.1, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/log` ^3.0, `yiisoft/aliases` ^3.1, `yiisoft/data-response` ^2.2, `yiisoft/http` ^1.4, `yiisoft/router` ^4.0, `yiisoft/yii-view-renderer` ^7.4. Layer 3 also needs `blackcube/bleet`, `blackcube/bridge-form-model`, `yiisoft/session` (declared as `suggest`). |
-| Yii config | No config-plugin: the application declares `HandlerConfig`. |
+| Requires | PHP ^8.2, `psr/http-factory` ^1.1, `psr/http-message` ^2.0, `psr/http-server-handler` ^1.0, `psr/log` ^3.0, `yiisoft/aliases` ^3.1, `yiisoft/data-response` ^2.2, `yiisoft/http` ^1.4, `yiisoft/router` ^4.0, `yiisoft/yii-view-renderer` ^7.4. Layer 3 also needs `blackcube/bleet` ^2.0, `blackcube/bridge-form-model` ^2.0, `yiisoft/session` (declared as `suggest`). |
+| Yii config | No config-plugin: the application declares `HandlerConfig` when its values differ from the defaults. |
 | License | BSD-3-Clause |
 
 ## Rules
@@ -31,4 +31,4 @@
 | `pipeline.md` | `AbstractPipelineHandler`: steps, short-circuit, `CurrentRoute`; `OutputType` → method mapping, `params` shape per type, defaults (`Download`: `filename` `download`, `application/octet-stream`, content from `download()`); `Redirect` without `route` → `RouteNotFoundException`. | before writing a layer 2 handler |
 | `dialog.md` | The 3 exchanges and routes, abstract methods and signatures, session content, `storeInSession()`, built-in errors (exact messages), entry removal on confirm, form requirements (`ExtractDataInterface`, rules). | before writing a dialog |
 | `integration.md` | Yii: `HandlerConfig` DI definition, services expected from the container, aliases, dialog routes. | before plugging the package in |
-| `extension.md` | `protected` points (`getLayout()`, `getViewPath()`, `extractViewPath()`, pipeline steps, `output()`, `download()`), `Output` subclass; what does not extend (dialog messages hardcoded in `setup()`, `readonly` `HandlerConfig` constructor). | before extending |
+| `extension.md` | `protected` points (`getLayout()`, `getViewPath()`, `extractViewPath()`, pipeline steps, `output()`, `download()`), `Output` subclass; what does not extend (dialog messages hardcoded in `setup()`, `public readonly` `HandlerConfig` properties). | before extending |

@@ -15,7 +15,7 @@ The package is organized as three concentric layers. Each layer extends the one 
 │  AbstractPipelineHandler                                    │
 │                                                             │
 │  + CurrentRoute                                             │
-│  + 4-step pipeline: setup → setupMethod → process →         │
+│  + 5-step pipeline: setup → setupMethod → process →         │
 │                     prepareOutputData → output              │
 │  + Output DTO (immutable, with withers)                     │
 │  + OutputType enum (Render | Partial | Json |               │
@@ -64,7 +64,7 @@ See [abstract-handler.md](abstract-handler.md) for the full reference.
 
 ## Layer 2 — `AbstractPipelineHandler`
 
-Adds a structured 4-step pipeline and an immutable `Output` DTO.
+Adds a structured 5-step pipeline and an immutable `Output` DTO.
 
 ```
 handle($request)
@@ -81,7 +81,7 @@ handle($request)
    ├── prepareOutputData()   hook to complete/modify the Output before render
    │                         (a throw in process() or here → prepareErrorOutput())
    │
-   └── output(Output)        dispatches to render / json / redirect / download
+   └── output(Output)        dispatches to render / partial / json / redirect / download / status
 ```
 
 **What it gives you:**
@@ -128,7 +128,7 @@ The dialog flow has three HTTP exchanges:
         ▼
    handler loads the session data into the form, revalidates,
    performs the action (delete, save…),
-   returns JSON { toast, dialog: close }
+   returns JSON { action: 'close', toast }
 ```
 
 **What it gives you:**

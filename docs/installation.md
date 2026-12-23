@@ -9,7 +9,7 @@ composer require blackcube/handler
 For the Dialog layer (`Dialog\AbstractDialogInit`, `Dialog\AbstractDialogConfirm`):
 
 ```bash
-composer require blackcube/bleet blackcube/bridge-form-model yiisoft/session
+composer require blackcube/bleet:^2.0 blackcube/bridge-form-model:^2.0 yiisoft/session
 ```
 
 ## Services required
@@ -38,11 +38,11 @@ The base `AbstractHandler` constructor expects the following services to be reso
 |---|---|
 | `$session` | `Yiisoft\Session\SessionInterface` |
 
-All of these are standard Yii3 services. If you already run a Yii3 web application, every entry above is wired for you — except `HandlerConfig`, which is yours to define.
+All of these are standard Yii3 services. If you already run a Yii3 web application, every entry above is wired for you. Without a definition, the container builds `HandlerConfig` with its defaults.
 
 ## Registering `HandlerConfig`
 
-Add a single instance to your DI container so every handler receives the same configuration.
+When the values differ from the defaults, add a single instance to your DI container so every handler receives the same configuration.
 
 `config/common/di/handler.php`:
 

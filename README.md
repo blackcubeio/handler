@@ -8,7 +8,7 @@ PSR-15 handler abstractions and pipeline for Yii3 applications.
 Three layers of abstract handlers, each optional:
 
 - **`AbstractHandler`** — base PSR-15 handler with view rendering, JSON, redirect, download, AJAX helpers and namespace-based view resolution.
-- **`AbstractPipelineHandler`** — four-step pipeline (`setup → setupMethod → process → prepareOutputData → output`) with an immutable `Output` DTO.
+- **`AbstractPipelineHandler`** — five-step pipeline (`setup → setupMethod → process → prepareOutputData → output`) with an immutable `Output` DTO.
 - **`Dialog\AbstractDialogInit`** / **`AbstractDialogConfirm`** — AJAX dialog flow (submit → modal → confirm) backed by session.
 
 ## Where it sits
@@ -34,8 +34,8 @@ The Dialog layer additionally consumes `blackcube/bleet`, `blackcube/bridge-form
 
 - PHP 8.2+
 - Yii3 (`yiisoft/aliases`, `yiisoft/router`, `yiisoft/yii-view-renderer`, `yiisoft/data-response`, `yiisoft/http`)
-- PSR-7, PSR-15, PSR-3
-- For the Dialog layer: `blackcube/bleet`, `blackcube/bridge-form-model`, `yiisoft/session`
+- PSR-7, PSR-15, PSR-17, PSR-3
+- For the Dialog layer: `blackcube/bleet` ^2.0, `blackcube/bridge-form-model` ^2.0, `yiisoft/session`
 
 ## Installation
 
@@ -46,7 +46,7 @@ composer require blackcube/handler
 If you need the Dialog layer:
 
 ```bash
-composer require blackcube/bleet blackcube/bridge-form-model yiisoft/session
+composer require blackcube/bleet:^2.0 blackcube/bridge-form-model:^2.0 yiisoft/session
 ```
 
 ## What it is
@@ -54,7 +54,7 @@ composer require blackcube/bleet blackcube/bridge-form-model yiisoft/session
 A small set of base classes that capture the patterns we keep reusing across every Blackcube Yii3 application:
 
 - **Render a view** with a layout and a configurable view path.
-- **Resolve view names** from the handler namespace — `Detail` in `App\Handlers\Admin\Articles\Detail` looks up `Admin/Articles/detail.php` automatically.
+- **Resolve view names** from the handler namespace — `render('detail')` in `App\Handlers\Admin\Articles\Detail` looks up `Admin/Articles/detail.php` automatically.
 - **Run a structured pipeline** when a handler needs to load data, react to the HTTP verb, run business logic and produce a response.
 - **Build AJAX dialogs** that submit a form, open a confirmation modal and confirm — without rewriting the session/validation dance every time.
 
@@ -115,7 +115,7 @@ class Index extends AbstractPipelineHandler
 }
 ```
 
-`process()` returns an `Output` describing **what** to render. The pipeline dispatches it to the right method (`render`, `renderPartial`, `renderJson`, `redirect`, download).
+`process()` returns an `Output` describing **what** to render. The pipeline dispatches it to the right method (`render`, `renderPartial`, `renderJson`, `redirect`, download), or answers an empty response with the `status` code (`Status`).
 
 ### A dialog handler — extend `Dialog\AbstractDialogInit`
 
@@ -177,7 +177,7 @@ class DeleteDialog extends AbstractDialogInit
 | Layer | Class | Adds | Use it when |
 |---|---|---|---|
 | 1 | `AbstractHandler` | render / json / redirect / download / AJAX helpers / view resolution | You write a handler that does its own `handle()` |
-| 2 | `AbstractPipelineHandler` | 4-step pipeline + `Output` DTO + `CurrentRoute` | You want a structured handler with setup/process/output separation |
+| 2 | `AbstractPipelineHandler` | 5-step pipeline + `Output` DTO + `CurrentRoute` | You want a structured handler with setup/process/output separation |
 | 3 | `Dialog\AbstractDialogInit` + `AbstractDialogConfirm` | Session-backed AJAX submit/confirm flow | You build a confirmation dialog (delete, validate, two-step action) |
 
 Each layer extends the previous one. Pick the lowest layer that fits.
@@ -202,7 +202,7 @@ new HandlerConfig(
 | `layoutAlias` | `@src/Views/Layouts/main.php` | `render()` to apply the layout |
 | `debug` | `false` | Exposed as `$this->debug` for handlers that branch on it |
 
-Register a single `HandlerConfig` instance in your DI container; every handler receives it.
+When the values differ from the defaults, register a single `HandlerConfig` instance in your DI container; every handler receives it. Without a definition, the container builds `HandlerConfig` with its defaults.
 
 ## Documentation
 
