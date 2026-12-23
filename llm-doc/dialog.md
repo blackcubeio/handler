@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- `blackcube/bleet` (`AureliaCommunication`, `DialogResponseAction`, `UiLevel`), `blackcube/bridge-form-model`, `yiisoft/session`.
+- `blackcube/bleet` ^2.0 (`AureliaCommunication`, `DialogResponseAction`, `UiLevel`), `blackcube/bridge-form-model` ^2.0, `yiisoft/session`.
 - The form extends `BridgeFormModel` and implements `Blackcube\BridgeFormModel\Interfaces\ExtractDataInterface` with `Blackcube\BridgeFormModel\Traits\ExtractDataTrait`.
 - Every field the dialog carries has a validation rule: without one, `load()` does not hydrate it, neither from the POST nor from the session.
 
@@ -31,12 +31,12 @@ abstract protected function handleInit(BridgeFormModel&ExtractDataInterface $for
 `protected` properties: `$form` (`(BridgeFormModel&ExtractDataInterface)|null`), `$confirmationId` (`?string`, `null` in submit mode).
 
 Submit mode:
-1. `createForm()` → `load(getBodyParams())` (scope = form name) → `validate()`; invalid → `{"toast":{"title":"Validation error","content":"Please check the form fields.","color":"danger","duration":5000}}`, session untouched.
+1. `createForm()` → `load(getBodyParams())` (scope = form name) → `validate()`; invalid → `{"toast":{"title":"Validation error","content":"Please check the form fields.","level":"danger","icon":"x-circle","duration":5000}}`, session untouched.
 2. `storeInSession($form)`: `confirmationId` = `bin2hex(random_bytes(16))` (32 hex chars); `session[<prefix><confirmationId>] = $form->extractData()` (only the form data, e.g. `{"name":"Alice"}`; extra POST keys are not stored).
 3. `handleSubmit($form, $confirmationId)` → typically `{modalUrl}`.
 
 Init mode:
-1. `createForm()`; read `session[<prefix><confirmationId>]`; missing → `{"action":"close","toast":{"title":"Error","content":"Session expired, please start again.","color":"danger","duration":5000}}`.
+1. `createForm()`; read `session[<prefix><confirmationId>]`; missing → `{"action":"close","toast":{"title":"Error","content":"Session expired, please start again.","level":"danger","icon":"x-circle","duration":5000}}`.
 2. `load($data, '')` → `validate()`; invalid → `{"action":"close","toast":{"title":"Error","content":"Invalid data.",…}}`.
 3. `handleInit($form, $confirmationId)` → the modal content. The session entry is kept.
 
