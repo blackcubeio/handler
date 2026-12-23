@@ -4,8 +4,6 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-22
-
 ### Added
 
 - `OutputType::Status`: an empty response with the code of the `status` parameter, for a `404` returned by `setup()`.
